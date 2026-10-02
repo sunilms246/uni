@@ -1,0 +1,72 @@
+# ============================================================
+# Unity — version control ignore file
+# Project: Mynew (Unity 6000.6.2f1, URP)
+# ============================================================
+
+# --------------------------------------------------
+# Unity-generated folders
+# --------------------------------------------------
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+
+# Asset meta data of generated folders
+/[Aa]ssets/AssetStoreTools*
+/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# --------------------------------------------------
+# Visual Studio / Rider / VS Code generated
+# --------------------------------------------------
+.vs/
+.vscode/
+.idea/
+/*.csproj
+/*.unityproj
+/*.sln
+/*.slnx
+/*.suo
+/*.user
+/*.userprefs
+/*.pidb
+/*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+/[Bb]uilds/
+/[Ll]ogs/
+sysinfo.txt
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# --------------------------------------------------
+# Crash / temp artefacts
+# --------------------------------------------------
+/[Cc]rash[Rr]eport[Rr]es/
+/[Tt]emp[Rr]eport[Ss]/
+sysinfo.txt
+*.stackdump
+
+# --------------------------------------------------
+# Screenshots produced during automation
+# (local capture output, not part of the project)
+/Assets/Screenshots/
+/Assets/Screenshots.meta
+
+# --------------------------------------------------
+# OS / editor cruft
+# --------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
