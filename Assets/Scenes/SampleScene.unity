@@ -19212,6 +19212,7 @@ GameObject:
   - component: {fileID: 2063218101}
   - component: {fileID: 2063218100}
   - component: {fileID: 2063218099}
+  - component: {fileID: 2063218102}
   m_Layer: 0
   m_Name: EmergencyButton
   m_TagString: Untagged
@@ -19230,9 +19231,9 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: b6fab30332822b14abe174b4f922faf9, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.85
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -19240,7 +19241,7 @@ AudioSource:
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 0
-  MinDistance: 2
+  MinDistance: 1.5
   MaxDistance: 22
   Pan2D: 0
   rolloffMode: 1
@@ -19333,6 +19334,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   editorClickRadius: 0.12
+  pressRange: 3
+  requireLineOfSight: 1
 --- !u!4 &2063218101
 Transform:
   m_ObjectHideFlags: 0
@@ -19352,6 +19355,27 @@ Transform:
   - {fileID: 78342221}
   m_Father: {fileID: 1649888819}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &2063218102
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2063218098}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.14
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2075213073
 GameObject:
   m_ObjectHideFlags: 0
