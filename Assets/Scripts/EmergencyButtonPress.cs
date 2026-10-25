@@ -1,20 +1,11 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 
 namespace WeldingTraining
 {
     /// <summary>
     /// Marks an object as pressable and routes the press into the fire emergency system.
-    ///
-    /// This deliberately does NOT depend on a specific VR interaction package, so it works
-    /// whether or not XR Interaction Toolkit is installed. It exposes:
-    ///   - a public Press() method for a VR interactor / XR Interaction Toolkit event to call
-    ///   - a UnityEvent so any existing interaction system can be wired from the Inspector
-    ///   - an optional editor-only click raycast for testing the scene without a headset
-    ///
-    /// To hook up XR Interaction Toolkit later, add an XR Interaction Toolkit "Interactable"
-    /// component to the same GameObject and wire its "Interactable" UnityEvent to Press().
-    /// No second input system is created.
     /// </summary>
     public class EmergencyButtonPress : MonoBehaviour
     {
@@ -69,8 +60,13 @@ namespace WeldingTraining
             if (system == null) system = FindInParents();
             if (system == null) return;
 
-            if (system.IsActive) system.ResetEmergency();
-            else system.TriggerEmergency();
+            if (system.IsActive)
+            {
+                system.ResetEmergency();
+                if (FireAlarmPromptUI.Instance != null)
+                    FireAlarmPromptUI.Instance.HidePrompt();
+                _wasInRange = false;
+            }
 
             onPressed.Invoke();
         }
@@ -84,15 +80,8 @@ namespace WeldingTraining
             return FindAnyObjectByType<FireEmergencySystem>();
         }
 
-/// <summary>
-        /// Player interaction. This runs in builds as well as the editor: the earlier version was
-        /// wrapped in UNITY_EDITOR, which meant a shipped player had no way to reach the button at
-        /// all. The editor-only click raycast below is kept as an extra authoring convenience.
-        ///
-        /// Camera resolution deliberately does NOT use Camera.main. This project's camera is
-        /// tagged "Player" (see FirstPersonCameraSetup), so Camera.main resolves to null and the
-        /// aim test would silently fail every frame. Fall back through active cameras instead.
-        /// </summary>
+        bool _wasInRange;
+
         void Update()
         {
             if (!Application.isPlaying) return;
@@ -100,16 +89,37 @@ namespace WeldingTraining
             Camera cam = ResolveCamera();
             if (cam == null) return;
 
-            // Editor convenience: a click in the Game view presses the button directly. Stripped
-            // from player builds by the #if guard below.
 #if UNITY_EDITOR
             HandleEditorClick(cam);
 #endif
 
-            bool aimed = IsAimedAt(cam);
-            CanBePressed = aimed && InPressRange(cam);
+            bool inRange = InPressRange(cam);
+            CanBePressed = inRange;
 
-            if (aimed && InteractPressedThisFrame()) Press();
+            if (system == null) system = FindInParents();
+            if (system != null && system.IsActive && inRange)
+            {
+                if (!_wasInRange)
+                {
+                    if (FireAlarmPromptUI.Instance != null)
+                        FireAlarmPromptUI.Instance.ShowPrompt();
+                    _wasInRange = true;
+                }
+                var kb = Keyboard.current;
+                if (kb != null && kb.fKey.wasPressedThisFrame)
+                {
+                    Press();
+                }
+            }
+            else
+            {
+                if (_wasInRange)
+                {
+                    if (FireAlarmPromptUI.Instance != null)
+                        FireAlarmPromptUI.Instance.HidePrompt();
+                    _wasInRange = false;
+                }
+            }
         }
 
         /// <summary>
@@ -180,15 +190,11 @@ namespace WeldingTraining
         }
 
         /// <summary>
-        /// Reads the "interact" action from whichever input devices are present. Handheld VR
-        /// controllers are checked first; mouse left-click is the desktop fallback. Uses the Input
-        /// System directly so no second input backend is introduced.
+        /// Reads the "interact" action from whichever input devices are present.
         /// </summary>
         bool InteractPressedThisFrame()
         {
-            // VR controllers: grip or trigger on either hand. XRController.leftHand / rightHand
-            // are static properties, so read them directly; both are null when no XR device is
-            // connected and the desktop fallbacks below take over.
+            // VR controllers: grip or trigger on either hand.
             var left = UnityEngine.InputSystem.XR.XRController.leftHand;
             var right = UnityEngine.InputSystem.XR.XRController.rightHand;
 
@@ -197,15 +203,14 @@ namespace WeldingTraining
             if (right != null && PressedAny(right))
                 return true;
 
-            // Desktop fallback. Gated on CanBePressed so a stray click elsewhere in the room
-            // does not trigger the button.
-            var mouse = UnityEngine.InputSystem.Mouse.current;
-            if (mouse != null && CanBePressed && mouse.leftButton.wasPressedThisFrame)
+            // Desktop fallback - require pressing F
+            var kb = Keyboard.current;
+            if (kb != null && CanBePressed && kb.fKey.wasPressedThisFrame)
                 return true;
 
-            // Keyboard fallback, so the button is reachable without a mouse.
-            var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && CanBePressed && kb.eKey.wasPressedThisFrame)
+            // Also allow mouse click as fallback
+            var mouse = Mouse.current;
+            if (mouse != null && CanBePressed && mouse.leftButton.wasPressedThisFrame)
                 return true;
 
             return false;

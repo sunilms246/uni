@@ -55,9 +55,10 @@ public class WorkerController : MonoBehaviour
     public float WalkSpeed => walkSpeed;
     public float RunSpeed => runSpeed;
 
-    void Awake()
+void Awake()
     {
         _controller = GetComponent<CharacterController>();
+        if (headPivot == null) headPivot = transform.Find("HeadPivot");
         _yaw = transform.eulerAngles.y;
         CacheAnimator();
         ApplyCursorState();
