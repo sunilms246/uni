@@ -283,30 +283,37 @@ namespace WeldingTraining.EditorTools
             Transform torch = FindDeep(scene, "Torch");
             if (torch == null) return null;
 
-            Transform parent = torch.parent;
-            if (parent == null) return null;
-
-            Vector3 worldTarget = torch.position + new Vector3(0f, -0.09f, -0.16f);
-
-            for (int i = 0; i < parent.childCount; i++)
+            // Clean up any old inlets attached directly to RightHand or Worker so hoses don't stick to the player
+            Transform worker = FindDeep(scene, "Worker");
+            if (worker != null)
             {
-                Transform existing = parent.GetChild(i);
-                if (existing.name != "Torch_Hose_Inlet") continue;
+                var allTransforms = worker.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < allTransforms.Length; i++)
+                {
+                    var t = allTransforms[i];
+                    if (t != null && t.name == "Torch_Hose_Inlet" && !t.IsChildOf(torch))
+                    {
+                        Undo.DestroyObjectImmediate(t.gameObject);
+                    }
+                }
+            }
 
-                // Re-snap on every build. The anchor is derived from the torch, and an older build
-                // placed it wrongly, so trusting the existing transform would keep the hose broken.
-                Undo.RecordObject(existing, "Snap torch inlet to torch");
-                existing.position = worldTarget;
+            // Inlet must be parented directly to the Torch at the back of the torch handle (-Z)
+            Transform existing = torch.Find("Torch_Hose_Inlet");
+            if (existing != null)
+            {
+                existing.localPosition = new Vector3(0f, 0f, -0.221f);
+                existing.localRotation = Quaternion.identity;
+                existing.localScale = Vector3.one;
                 return existing;
             }
 
             var go = new GameObject("Torch_Hose_Inlet");
             Undo.RegisterCreatedObjectUndo(go, "Create torch inlet");
-            Undo.SetTransformParent(go.transform, parent, "Parent torch inlet");
-
-            // worldTarget is already a world position; assigning the InverseTransformPoint of it to
-            // .position would interpret local coordinates as world and fling the anchor off the rig.
-            go.transform.position = worldTarget;
+            Undo.SetTransformParent(go.transform, torch, "Parent torch inlet");
+            go.transform.localPosition = new Vector3(0f, 0f, -0.221f);
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
             return go.transform;
         }
 

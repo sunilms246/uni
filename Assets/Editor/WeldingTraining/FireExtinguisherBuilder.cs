@@ -107,6 +107,12 @@ namespace WeldingTraining.EditorTools
                 col.center = Vector3.zero;
             }
 
+            // Ensure FireExtinguisherInteraction component is attached
+            if (root.GetComponent<WeldingTraining.FireExtinguisherInteraction>() == null)
+            {
+                Undo.AddComponent<WeldingTraining.FireExtinguisherInteraction>(root.gameObject);
+            }
+
             // Re-seat the model against the wall. Parts are authored around the local origin, so
             // the root still sits where the user put it; we only push it back until the rearmost
             // renderer bound touches the wall plane again. Doing it by measurement means the
@@ -326,55 +332,18 @@ namespace WeldingTraining.EditorTools
         }
 
         // ================================================================ label
-
+        // Instruction text removed per design: only keep the clean fire extinguisher object.
         static void BuildLabel(Transform root)
         {
-            // The reference carries a large instruction label on the upper front of the tank.
-            //
-            // The Z offsets MUST be derived from the tank's real rendered surface, not from
-            // BodyRadius. Unity's capsule mesh has a radius of 0.5 at localScale 1, so the visible
-            // surface sits at scale * 0.5 - but hard-coding that is exactly what previously buried
-            // the plate and all of its text a few millimetres inside the tank. Measure the mesh
-            // bounds instead so the label provably sits proud of whatever tank mesh is in use.
-            float surfaceZ = TankSurfaceZ(root);
-
-            Transform plate = GetOrCreateChild(root, "LabelPlate");
-            SetBox(plate, new Vector3(0.105f, 0.150f, 0.004f), "FireExtinguisher_Label", LabelWhite, 0f, 0.28f);
-            plate.localPosition = new Vector3(0f, 0.075f, surfaceZ + 0.002f);
-
-            // Front text sits just proud of the plate so it never z-fights with it.
-            float z = surfaceZ + 0.0055f;
-
-            // TextMesh faces its own local +Z. The root's 90 degree Y rotation already turns that
-            // into world +X (out of the wall, toward the viewer), so the labels must keep local
-            // rotation identity. Adding a 180 degree Y here to "undo mirroring" instead turns the
-            // text to face the wall, which renders it mirrored again from the room.
-            var face = Quaternion.identity;
-
-            AddLabelText(root, "LabelTitle", "FIRE EXTINGUISHER", 0.050f, 0.0125f,
-                new Vector3(0f, 0.128f, z), 0.0075f, new Color(0.75f, 0.06f, 0.05f), face);
-
-            AddLabelText(root, "LabelType", "FOAM SPRAY", 0.050f, 0.0090f,
-                new Vector3(0f, 0.104f, z), 0.0060f, new Color(0.75f, 0.06f, 0.05f), face);
-
-            // The PASS method, stacked the way it is printed on the label.
-            string[] pass =
+            string[] labels = { "LabelTitle", "LabelType", "LabelPass0", "LabelPass1", "LabelPass2", "LabelPass3", "LabelFooter", "LabelPlate" };
+            foreach (var name in labels)
             {
-                "P  PULL THE PIN",
-                "A  AIM AT BASE OF FIRE",
-                "S  SQUEEZE THE LEVER",
-                "S  SWEEP SIDE TO SIDE",
-            };
-
-            float y = 0.070f;
-            for (int i = 0; i < pass.Length; i++)
-            {
-                AddLabelText(root, "LabelPass" + i, pass[i], 0.050f, 0.0068f,
-                    new Vector3(0f, y - i * 0.019f, z), 0.0042f, new Color(0.12f, 0.12f, 0.12f), face);
+                Transform child = root.Find(name);
+                if (child != null)
+                {
+                    Undo.DestroyObjectImmediate(child.gameObject);
+                }
             }
-
-            AddLabelText(root, "LabelFooter", "TEST BEFORE APPROACHING FIRE", 0.050f, 0.0052f,
-                new Vector3(0f, -0.048f, z), 0.0034f, new Color(0.35f, 0.35f, 0.35f), face);
         }
 
         static void AddLabelText(Transform root, string name, string text, float size, float charSize,

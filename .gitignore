@@ -70,3 +70,29 @@ Thumbs.db
 desktop.ini
 *.swp
 *~
+
+# --------------------------------------------------
+# Duplicate / Nested Projects
+# --------------------------------------------------
+/My project/
+
+# --------------------------------------------------
+# Python / Voice Safety Trainer
+# --------------------------------------------------
+**/venv/
+**/whisper-env/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+voice-safety-trainer/venv/
+voice-safety-trainer/voices/
+voice-safety-trainer/*.wav
+voice-safety-trainer/*.onnx
+voice-safety-trainer/*.onnx.json
+
+# --------------------------------------------------
+# Agent / Local Tool Configs
+# --------------------------------------------------
+opencode.json
+

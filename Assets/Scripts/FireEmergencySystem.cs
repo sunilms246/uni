@@ -153,10 +153,16 @@ namespace WeldingTraining
         {
             if (go == null) return;
 
+            if (go.transform.parent != null && !go.transform.parent.gameObject.activeSelf)
+                go.transform.parent.gameObject.SetActive(true);
+
+            go.transform.localScale = Vector3.one;
             go.SetActive(true);
 
             foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
             {
+                var em = ps.emission;
+                em.enabled = true;
                 // Clear any leftovers so a re-trigger never inherits stale particles.
                 ps.Clear(true);
                 ps.Play(true);
@@ -186,13 +192,24 @@ namespace WeldingTraining
             if (IsActive) return;
             IsActive = true;
 
+            if (fireEffect != null)
+            {
+                if (fireEffect.transform.parent != null)
+                    fireEffect.transform.parent.gameObject.SetActive(true);
+                fireEffect.transform.localScale = Vector3.one;
+            }
+            if (smokeEffect != null)
+            {
+                smokeEffect.transform.localScale = Vector3.one;
+            }
+
             PlayEffect(fireEffect);
             PlayEffect(smokeEffect);
 
             if (fireLight != null)
             {
                 fireLight.enabled = true;
-                fireLight.intensity = fireLightBaseIntensity;
+                fireLight.intensity = fireLightBaseIntensity > 0f ? fireLightBaseIntensity : defaultFireLightIntensity;
             }
 
             SetButtonPressed(true);
@@ -201,6 +218,15 @@ namespace WeldingTraining
             {
                 emergencyAlarm.loop = true;
                 emergencyAlarm.Play();
+            }
+
+            // Voice AI emergency speech & movie subtitle guidance
+            var voiceHud = VoiceHUDController.Instance ?? FindAnyObjectByType<VoiceHUDController>();
+            if (voiceHud != null)
+            {
+                string guidance = "Fire outbreak at the welding bench! Retrieve the fire extinguisher from the wall! Remember the PASS protocol: Pull the pin, Aim at the base of the fire, Squeeze the lever, and Sweep side-to-side!";
+                voiceHud.ShowSystemSubtitle(guidance);
+                voiceHud.SendToPython("{\"type\": \"speak\", \"text\": \"" + guidance + "\"}");
             }
 
             if (_flashRoutine != null) StopCoroutine(_flashRoutine);
@@ -339,7 +365,7 @@ namespace WeldingTraining
             if (emergencyRedLight != null)
             {
                 emergencyRedLight.enabled = false;
-                emergencyRedLight.intensity = redBaseIntensity;
+                emergencyRedLight.intensity = 0f;
             }
 
             SetLensColor(false);
@@ -357,7 +383,8 @@ namespace WeldingTraining
 
         void SetLensColor(bool lit)
         {
-            if (emergencyRedLens == null || !_lensColorCaptured) return;
+            if (emergencyRedLens == null) return;
+            if (!_lensColorCaptured) CaptureLensColor();
 
             // .material instantiates per-renderer, so this affects only the beacon lens.
             var mat = emergencyRedLens.material;

@@ -123,8 +123,23 @@ namespace WeldingTraining.EditorTools
                 FirstPersonCameraSetup.Apply();
                 WeldingTrainingBuildLog.Record("FirstPersonCameraSetup.Apply returned.");
 
+                FireExtinguisherBuilder.Build();
+                WeldingTrainingBuildLog.Record("FireExtinguisherBuilder.Build returned.");
+
                 FireEmergencyBuilder.Build();
                 WeldingTrainingBuildLog.Record("FireEmergencyBuilder.Build returned.");
+
+                ElectricMCBBoxBuilder.Build();
+                WeldingTrainingBuildLog.Record("ElectricMCBBoxBuilder.Build returned.");
+
+                VoiceHUDSetup.Build();
+                WeldingTrainingBuildLog.Record("VoiceHUDSetup.Build returned.");
+
+                GasLeakSetup.Build();
+                WeldingTrainingBuildLog.Record("GasLeakSetup.Build returned.");
+
+                ScenarioProgressionSetup.Build();
+                WeldingTrainingBuildLog.Record("ScenarioProgressionSetup.Build returned.");
 
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
@@ -162,7 +177,7 @@ namespace WeldingTraining.EditorTools
                 return;
             }
 
-            var system = UnityEngine.Object.FindObjectOfType<WeldingTraining.FireEmergencySystem>();
+            var system = UnityEngine.Object.FindAnyObjectByType<WeldingTraining.FireEmergencySystem>();
             if (system == null)
             {
                 Debug.LogWarning(LogPrefix + "No FireEmergencySystem found in the scene. Run Re-run Build Now.");
@@ -176,10 +191,39 @@ namespace WeldingTraining.EditorTools
         [MenuItem("Tools/Welding Training/Reset Fire Emergency", false, 41)]
         public static void ResetFireEmergency()
         {
-            var system = UnityEngine.Object.FindObjectOfType<WeldingTraining.FireEmergencySystem>();
+            var system = UnityEngine.Object.FindAnyObjectByType<WeldingTraining.FireEmergencySystem>();
             if (system == null) return;
             system.ResetEmergency();
             Debug.Log(LogPrefix + "Fire emergency reset.");
+        }
+
+        [MenuItem("Tools/Welding Training/Trigger Gas Leak", false, 42)]
+        public static void TriggerGasLeak()
+        {
+            if (!EditorApplication.isPlaying)
+            {
+                Debug.LogWarning(LogPrefix + "Enter Play mode first: the gas leak scenario runs at runtime.");
+                return;
+            }
+
+            var scenario = UnityEngine.Object.FindAnyObjectByType<WeldingTraining.GasLeakScenario>();
+            if (scenario == null)
+            {
+                Debug.LogWarning(LogPrefix + "No GasLeakScenario found in the scene.");
+                return;
+            }
+
+            scenario.TriggerGasLeak();
+            Debug.Log(LogPrefix + "Gas leak triggered.");
+        }
+
+        [MenuItem("Tools/Welding Training/Reset Gas Leak", false, 43)]
+        public static void ResetGasLeak()
+        {
+            var scenario = UnityEngine.Object.FindAnyObjectByType<WeldingTraining.GasLeakScenario>();
+            if (scenario == null) return;
+            scenario.ResetScenario();
+            Debug.Log(LogPrefix + "Gas leak reset.");
         }
 
         /// <summary>

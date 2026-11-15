@@ -56,6 +56,7 @@ namespace WeldingTraining.EditorTools
             // The whole FireEmergency root rides on the anchor, so the flames always sit in the
             // gap beside the cylinders no matter how the cylinders are laid out.
             Transform fireRoot = GetOrCreateChild(room, FireRootName);
+            fireRoot.gameObject.SetActive(true);
             fireRoot.position = fireAnchor.position;
             fireRoot.rotation = Quaternion.identity;
             fireRoot.localScale = Vector3.one;
@@ -81,17 +82,16 @@ namespace WeldingTraining.EditorTools
             // ---------------------------------------------------------------- emergency button
             Transform buttonRoot = GetOrCreateChild(room, ButtonRootName);
             buttonRoot.position = ResolveButtonPosition(fireAnchor, extinguisher, room);
-            // Face the button back into the room so the label and cap are actually readable
-            // from where the worker stands.
-            buttonRoot.rotation = Quaternion.LookRotation(FaceRoomDirection(buttonRoot.position, room), Vector3.up);
+            // Face the button back into the room (flush against Wall_West)
+            buttonRoot.rotation = Quaternion.Euler(0f, 90f, 0f);
             BuildButtonBody(buttonRoot);
 
             // ---------------------------------------------------------------- red beacon
             Transform redRoot = GetOrCreateChild(room, RedLightRootName);
             redRoot.position = extinguisher != null
-                ? extinguisher.position + new Vector3(0f, 0.42f, 0.06f)
+                ? new Vector3(-5.945f, extinguisher.position.y + 0.70f, extinguisher.position.z)
                 : fireAnchor.position + new Vector3(0f, 1.5f, 0f);
-            redRoot.rotation = Quaternion.LookRotation(FaceRoomDirection(redRoot.position, room), Vector3.up);
+            redRoot.rotation = Quaternion.Euler(0f, 90f, 0f);
             BuildRedBeacon(redRoot);
 
             // ---------------------------------------------------------------- system
@@ -164,12 +164,8 @@ namespace WeldingTraining.EditorTools
             // Requirement: button near the existing extinguisher.
             if (extinguisher != null)
             {
-                // Stand it on the floor beside the extinguisher, facing into the room.
-                Vector3 p = extinguisher.position;
-                p.y = 1.05f;
-                p.x += 0.34f;
-                p.z += 0.06f;
-                return p;
+                // Mounted flush on Wall_West (X = -6.00) beside the extinguisher along Z
+                return new Vector3(-5.98f, 1.15f, extinguisher.position.z + 0.45f);
             }
 
             Vector3 q = fireAnchor.position;

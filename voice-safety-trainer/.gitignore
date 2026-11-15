@@ -1,0 +1,11 @@
+venv/
+whisper-env/
+voices/
+out.wav
+*.wav
+*.onnx
+*.onnx.json
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
